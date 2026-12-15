@@ -1,0 +1,31 @@
+{
+  "rules": [
+    {
+      "rule-type": "selection",
+      "rule-id": "1",
+      "rule-name": "customers",
+      "object-locator": {
+        "schema-name": "dbo",
+        "table-name": "Customers"
+      },
+      "rule-action": "include"
+    },
+    {
+      "rule-type": "transformation",
+      "rule-id": "2",
+      "rule-name": "sequence",
+      "rule-target": "column",
+      "object-locator": {
+        "schema-name": "dbo",
+        "table-name": "Customers"
+      },
+      "rule-action": "add-column",
+      "value": "event_sequence",
+      "expression": "$AR_H_CHANGE_SEQ",
+      "data-type": {
+        "type": "string",
+        "length": 50
+      }
+    }
+  ]
+}

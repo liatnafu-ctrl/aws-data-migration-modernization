@@ -1,0 +1,4 @@
+-- Reconstructed from recorded control table definitions.
+CREATE TABLE IF NOT EXISTS public.retail_cdc_batch_control (batch_id varchar(128), table_name varchar(128), status varchar(20), started_at timestamp default getdate(), completed_at timestamp, records_read bigint default 0, records_inserted bigint default 0, records_updated bigint default 0, records_deleted bigint default 0, error_message varchar(65535));
+CREATE TABLE IF NOT EXISTS public.retail_cdc_file_control (source_file varchar(2048), file_version varchar(256), batch_id varchar(128), processed_at timestamp default getdate(), record_count bigint, status varchar(20));
+CREATE TABLE IF NOT EXISTS public.retail_cdc_event_control (event_id varchar(128), batch_id varchar(128), table_name varchar(128), customer_id int, operation varchar(1), event_sequence varchar(256), source_file varchar(2048), applied_at timestamp default getdate());

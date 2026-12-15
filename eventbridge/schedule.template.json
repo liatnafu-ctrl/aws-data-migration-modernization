@@ -1,0 +1,17 @@
+{
+  "Name": "RetailSalesDB-CDC-Schedule",
+  "GroupName": "default",
+  "ScheduleExpression": "rate(15 minutes)",
+  "FlexibleTimeWindow": {
+    "Mode": "OFF"
+  },
+  "State": "DISABLED",
+  "Target": {
+    "Arn": "<STATE_MACHINE_ARN>",
+    "RoleArn": "<SCHEDULER_ROLE_ARN>",
+    "Input": "{}",
+    "RetryPolicy": {
+      "MaximumRetryAttempts": 0
+    }
+  }
+}

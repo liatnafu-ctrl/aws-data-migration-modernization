@@ -1,0 +1,68 @@
+{
+  "Comment": "RetailSalesDB automated CDC pipeline (sanitized recorded workflow)",
+  "QueryLanguage": "JSONata",
+  "StartAt": "TransformCDC",
+  "TimeoutSeconds": 1800,
+  "States": {
+    "TransformCDC": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Arguments": {
+        "JobName": "RetailSalesDB-CDC-to-Parquet"
+      },
+      "Next": "LoadAndApplyCDC"
+    },
+    "LoadAndApplyCDC": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:redshiftdata:batchExecuteStatement",
+      "Arguments": {
+        "WorkgroupName": "enterprise-sales-workgroup",
+        "Database": "dev",
+        "Sqls": [
+          "DELETE FROM public.retail_customers_cdc_v2_staging;",
+          "COPY public.retail_customers_cdc_v2_staging FROM 's3://<BUCKET>/glue-cdc-v2-transformed/Customers/' IAM_ROLE default FORMAT AS PARQUET;",
+          "{% \"CALL public.sp_retail_customers_cdc('\" & $states.context.Execution.Name & \"');\" %}"
+        ]
+      },
+      "Assign": {
+        "statementId": "{% $states.result.Id %}"
+      },
+      "Next": "WaitForRedshift"
+    },
+    "WaitForRedshift": {
+      "Type": "Wait",
+      "Seconds": 5,
+      "Next": "CheckRedshift"
+    },
+    "CheckRedshift": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:redshiftdata:describeStatement",
+      "Arguments": {
+        "Id": "{% $statementId %}"
+      },
+      "Next": "EvaluateStatus"
+    },
+    "EvaluateStatus": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $states.input.Status = 'FINISHED' %}",
+          "Next": "PipelineSucceeded"
+        },
+        {
+          "Condition": "{% $states.input.Status = 'FAILED' or $states.input.Status = 'ABORTED' %}",
+          "Next": "PipelineFailed"
+        }
+      ],
+      "Default": "WaitForRedshift"
+    },
+    "PipelineSucceeded": {
+      "Type": "Succeed"
+    },
+    "PipelineFailed": {
+      "Type": "Fail",
+      "Error": "RedshiftCDCFailed",
+      "Cause": "{% $states.input.Error %}"
+    }
+  }
+}

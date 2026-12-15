@@ -1,0 +1,2 @@
+# DMS configuration record
+Region: us-east-1. Source SQL Server; target S3 CSV. Full load: eight dbo tables. CDC v2: Customers, with DMS change sequence appended. Replication instance dms.t3.small used for CDC. Full-load output: dms-raw/dbo/<Table>/. CDC v2 input prefix must be recovered from endpoint configuration. Do not mix old files lacking sequence with v2 files. Original task settings and checkpoint were not confirmed exported; recreate and validate before restarting.

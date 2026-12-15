@@ -1,0 +1,2 @@
+# Source CDC setup notes
+SQL Server 2022 Standard on EC2. Verify SQL Server Agent, transaction log retention, DMS source prerequisites and replication/distributor configuration with the DBA. The demonstration required sysadmin for setup. Do not grant sysadmin to routine application identities. Original setup commands were not retained. Verify source permissions and CDC capture before starting a task.
